@@ -1,0 +1,1024 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050507;
+      --surface: rgba(255, 255, 255, 0.04);
+      --surface-strong: rgba(14, 12, 16, 0.78);
+      --surface-hover: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-rose: rgba(251, 113, 133, 0.35);
+      --text: #f5f2ee;
+      --muted: rgba(245, 242, 238, 0.56);
+      --rose: #fb7185;
+      --accent: #e11d48;
+      --gold: #fde68a;
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient glowing orbs */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.45;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: min(75vw, 360px);
+      height: min(75vw, 360px);
+      background: #9f1239;
+      top: -12%;
+      left: -16%;
+    }
+
+    .orb-2 {
+      width: min(70vw, 320px);
+      height: min(70vw, 320px);
+      background: #4c1d95;
+      bottom: -10%;
+      right: -16%;
+      opacity: 0.3;
+      animation-delay: -7s;
+    }
+
+    .orb-3 {
+      width: min(55vw, 240px);
+      height: min(55vw, 240px);
+      background: #be123c;
+      top: 45%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0.14;
+      animation-delay: -3s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(22px, 28px) scale(1.1); }
+    }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.045;
+      background-image: radial-gradient(#fff 0.6px, transparent 0.6px);
+      background-size: 4px 4px;
+    }
+
+    #sparkle-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Lock Screen */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+      z-index: 100;
+      background: rgba(5, 5, 7, 0.92);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #lock-screen.unlocked {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      padding: 38px 24px;
+      border-radius: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .lock-title {
+      font-family: var(--serif);
+      font-size: clamp(40px, 11vw, 48px);
+      font-weight: 400;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .lock-title em {
+      color: var(--rose);
+      font-style: italic;
+    }
+
+    .lock-sub {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 300;
+      margin-bottom: 26px;
+    }
+
+    .pass-input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 14px 18px;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      letter-spacing: 0.32em;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .pass-input:focus {
+      border-color: var(--border-rose);
+      box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.14);
+    }
+
+    .error-msg {
+      min-height: 18px;
+      font-size: 11.5px;
+      color: var(--rose);
+      margin: 8px 0 10px;
+    }
+
+    .btn-pill {
+      width: 100%;
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      border-radius: 999px;
+      padding: 14px 20px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-pill:active {
+      transform: scale(0.97);
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(225, 29, 72, 0.32);
+    }
+
+    .hint {
+      margin-top: 16px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Multi-page Slider */
+    .pages-wrapper {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: none;
+    }
+
+    .pages-wrapper.visible {
+      display: block;
+    }
+
+    .page {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      height: 100dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(28px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
+      transform: translateX(100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.65s ease;
+    }
+
+    .page.active {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .page.exit-left {
+      transform: translateX(-28%) scale(0.95);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #page-cow {
+      overflow: hidden;
+      background: radial-gradient(circle at center, #1d0911 0%, #050507 76%);
+    }
+
+    #page-videos {
+      background: radial-gradient(circle at 50% 25%, rgba(225, 29, 72, 0.16), transparent 65%);
+    }
+
+    #page-2 {
+      background: radial-gradient(circle at 50% 85%, rgba(159, 18, 57, 0.22), transparent 60%);
+    }
+
+    .inner {
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      position: relative;
+      z-index: 5;
+      margin: auto 0;
+    }
+
+    /* Page 1 Hero */
+    .hero-title {
+      font-family: var(--serif);
+      font-size: clamp(44px, 13vw, 58px);
+      font-weight: 400;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--rose);
+    }
+
+    .hero-sub {
+      font-size: 13.5px;
+      font-weight: 300;
+      color: var(--muted);
+      max-width: 280px;
+      margin: 0 auto 28px;
+      line-height: 1.6;
+    }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+
+    .time-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 4px;
+      backdrop-filter: blur(14px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .time-num {
+      font-family: var(--serif);
+      font-size: clamp(24px, 7vw, 30px);
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .time-label {
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 12px 26px;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.25s, border-color 0.25s, transform 0.2s;
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-rose);
+    }
+
+    .btn-outline:active {
+      transform: scale(0.96);
+    }
+
+    /* Page 2: Nonstop "Bitch I'm a Cowww" */
+    #cow-spam-layer {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .cow-word {
+      position: absolute;
+      font-family: var(--sans);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      text-shadow: 0 4px 20px rgba(225, 29, 72, 0.45);
+      animation: cowFloat var(--dur, 6s) linear infinite;
+      opacity: 0;
+    }
+
+    @keyframes cowFloat {
+      0% { transform: translateY(110dvh) rotate(var(--rot, -6deg)) scale(0.9); opacity: 0; }
+      15% { opacity: var(--op, 0.9); }
+      85% { opacity: var(--op, 0.9); }
+      100% { transform: translateY(-20dvh) rotate(var(--rot, 6deg)) scale(1.1); opacity: 0; }
+    }
+
+    .cow-overlay {
+      position: fixed;
+      bottom: max(28px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 36px);
+      max-width: 360px;
+      z-index: 10;
+      text-align: center;
+      padding: 20px 18px;
+      border-radius: 24px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+    }
+
+    /* Page 3: Single Aesthetic Video Card */
+    .theater-card {
+      position: relative;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 14px;
+      margin: 14px 0 20px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      overflow: hidden;
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0a0a0d;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .video-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .theater-controls {
+      display: flex;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .mini-btn {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    /* Page 4 Floating Lanterns */
+    #lantern-layer {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .lantern {
+      position: absolute;
+      bottom: -80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      animation: riseUp var(--dur, 9s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .lantern-glow {
+      width: 24px;
+      height: 32px;
+      border-radius: 8px 8px 12px 12px;
+      background: linear-gradient(180deg, #fff7ed 0%, #fda4af 45%, #e11d48 100%);
+      box-shadow: 0 0 22px rgba(251, 113, 133, 0.85), 0 0 48px rgba(253, 230, 138, 0.45);
+      opacity: 0.92;
+      animation: sway 3s ease-in-out infinite alternate;
+    }
+
+    .lantern-text {
+      margin-top: 6px;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 14px;
+      color: var(--text);
+      white-space: nowrap;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+    }
+
+    @keyframes riseUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      12% { opacity: 1; }
+      85% { opacity: 0.95; }
+      100% { transform: translateY(-115dvh) scale(1.06); opacity: 0; }
+    }
+
+    @keyframes sway {
+      0% { transform: translateX(-8px) rotate(-3deg); }
+      100% { transform: translateX(8px) rotate(3deg); }
+    }
+
+    .wish-card {
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 28px 20px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .wish-title {
+      font-family: var(--serif);
+      font-size: clamp(32px, 9.5vw, 38px);
+      font-weight: 400;
+      line-height: 1.04;
+      margin-bottom: 10px;
+    }
+
+    .wish-title em {
+      color: var(--rose);
+      font-style: italic;
+    }
+
+    .wish-sub {
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .wish-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .wish-input {
+      flex: 1;
+      min-width: 0;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .wish-input:focus {
+      border-color: var(--border-rose);
+    }
+
+    .send-btn {
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      border-radius: 999px;
+      padding: 0 18px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .sent-note {
+      font-size: 11.5px;
+      color: var(--gold);
+      min-height: 18px;
+      margin-bottom: 10px;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-top: 14px;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .signature-wrap {
+      margin-top: 34px;
+    }
+
+    .signature {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 25px;
+      color: var(--text);
+      letter-spacing: 0.01em;
+    }
+
+    .date-stamp {
+      font-size: 9.5px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    @media (max-width: 360px) {
+      .countdown {
+        gap: 6px;
+      }
+      .time-box {
+        padding: 12px 2px;
+      }
+      .wish-card {
+        padding: 24px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="grain"></div>
+  <canvas id="sparkle-canvas"></canvas>
+
+  <!-- LOCK SCREEN -->
+  <div id="lock-screen">
+    <div class="lock-card">
+      <div class="eyebrow">Private Edition</div>
+      <div class="lock-title">Into <em>2027</em></div>
+      <p class="lock-sub">Enter our passcode to open this page.</p>
+      <input
+        type="text"
+        id="passcode-input"
+        class="pass-input"
+        placeholder="••••"
+        autocomplete="off"
+        inputmode="numeric"
+      />
+      <div class="error-msg" id="error-msg"></div>
+      <button class="btn-pill" onclick="unlock()">Enter</button>
+      <div class="hint">Code: 2027</div>
+    </div>
+  </div>
+
+  <!-- MULTI-PAGE EXPERIENCE -->
+  <div class="pages-wrapper" id="pages-wrapper">
+    <!-- PAGE 1: COUNTDOWN & HERO -->
+    <section class="page active" id="page-1">
+      <div class="inner">
+        <div class="eyebrow">31 . 12 . 2026 — 01 . 01 . 2027</div>
+        <h1 class="hero-title">Happy New<br />Year, <em>Love</em></h1>
+        <p class="hero-sub">A quiet little midnight space built just for you before the clock hits zero.</p>
+
+        <div class="countdown">
+          <div class="time-box">
+            <div class="time-num" id="cd-days">00</div>
+            <div class="time-label">Days</div>
+          </div>
+          <div class="time-box">
+            <div class="time-num" id="cd-hours">00</div>
+            <div class="time-label">Hrs</div>
+          </div>
+          <div class="time-box">
+            <div class="time-num" id="cd-mins">00</div>
+            <div class="time-label">Min</div>
+          </div>
+          <div class="time-box">
+            <div class="time-num" id="cd-secs">00</div>
+            <div class="time-label">Sec</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn-pill btn-accent" onclick="goToCowPage()">Special Word →</button>
+          <button class="btn-outline" onclick="burstSparkles()">Spark Midnight ✨</button>
+        </div>
+
+        <div class="signature-wrap">
+          <div class="signature">yrdaddyManseng</div>
+          <div class="date-stamp">Midnight Edition · 2027</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: SPECIAL WORD NONSTOP -->
+    <section class="page" id="page-cow">
+      <div id="cow-spam-layer"></div>
+      <div class="cow-overlay">
+        <div class="eyebrow" style="margin-bottom: 12px;">Okay, now for real</div>
+        <button class="btn-pill btn-accent" onclick="goToVideo()">Watch Your Video →</button>
+        <button class="back-link" onclick="backToHome()">← Back</button>
+      </div>
+    </section>
+
+    <!-- PAGE 3: SINGLE VIDEO -->
+    <section class="page" id="page-videos">
+      <div class="inner">
+        <div class="eyebrow">Just One Moment</div>
+        <h2 class="wish-title" style="margin-bottom: 6px;">For <em>You</em></h2>
+        <p class="wish-sub" style="margin-bottom: 8px;">Hit play before heading into your midnight surprise.</p>
+
+        <div class="theater-card">
+          <div class="video-stage">
+            <video id="reel-player" controls playsinline preload="metadata" src="videos/video1.mp4"></video>
+          </div>
+          <div class="theater-controls">
+            <button class="mini-btn" onclick="playVideo()">Play Video</button>
+          </div>
+        </div>
+
+        <button class="btn-pill" onclick="goToSurprise()">Open Midnight Surprise →</button>
+        <button class="back-link" onclick="backToCowFromVideo()">← Back</button>
+      </div>
+    </section>
+
+    <!-- PAGE 4: INTERACTIVE SKY LANTERNS -->
+    <section class="page" id="page-2" onclick="spawnTapLantern(event)">
+      <div id="lantern-layer"></div>
+      <div class="inner">
+        <div class="wish-card" onclick="event.stopPropagation()">
+          <div class="eyebrow">For 2027</div>
+          <h2 class="wish-title">Release a <em>Wish</em></h2>
+          <p class="wish-sub">Write your 2027 wish below and send a glowing lantern floating into the sky.</p>
+
+          <div class="wish-input-row">
+            <input
+              type="text"
+              id="wish-input"
+              class="wish-input"
+              placeholder="Write a 2027 wish..."
+              maxlength="80"
+            />
+            <button class="send-btn" onclick="releaseCustomWish()">Send</button>
+          </div>
+          <div class="sent-note" id="sent-note"></div>
+
+          <button class="btn-outline" onclick="releaseWishBurst()">Release More Lanterns ✨</button>
+        </div>
+
+        <button class="back-link" onclick="event.stopPropagation(); backToVideo()">← Back</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SECRET_CODE = "2027";
+    const player = document.getElementById("reel-player");
+    let cowInterval = null;
+
+    function playVideo() {
+      player.play().catch(() => {});
+    }
+
+    const presetWishes = [
+      "more laughs",
+      "softer days",
+      "new memories",
+      "always smiling",
+      "good vibes only",
+      "peace & joy",
+      "brighter nights"
+    ];
+
+    function unlock() {
+      const val = document.getElementById("passcode-input").value.trim().toLowerCase();
+      const err = document.getElementById("error-msg");
+      if (val === SECRET_CODE.toLowerCase()) {
+        err.textContent = "";
+        document.getElementById("lock-screen").classList.add("unlocked");
+        document.getElementById("pages-wrapper").classList.add("visible");
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+        burstSparkles();
+      } else {
+        err.textContent = "Wrong code — try again.";
+      }
+    }
+
+    document.getElementById("passcode-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") unlock();
+    });
+
+    // Navigation
+    function goToCowPage() {
+      document.getElementById("page-1").classList.add("exit-left");
+      document.getElementById("page-cow").classList.add("active");
+      startCowSpam();
+      burstSparkles();
+    }
+
+    function backToHome() {
+      stopCowSpam();
+      document.getElementById("page-cow").classList.remove("active");
+      document.getElementById("page-1").classList.remove("exit-left");
+    }
+
+    function goToVideo() {
+      stopCowSpam();
+      document.getElementById("page-cow").classList.add("exit-left");
+      document.getElementById("page-videos").classList.add("active");
+      playVideo();
+      burstSparkles();
+    }
+
+    function backToCowFromVideo() {
+      player.pause();
+      document.getElementById("page-videos").classList.remove("active");
+      document.getElementById("page-cow").classList.remove("exit-left");
+      startCowSpam();
+    }
+
+    function goToSurprise() {
+      player.pause();
+      document.getElementById("page-videos").classList.add("exit-left");
+      document.getElementById("page-2").classList.add("active");
+      burstSparkles();
+      releaseWishBurst();
+    }
+
+    function backToVideo() {
+      document.getElementById("page-2").classList.remove("active");
+      document.getElementById("page-videos").classList.remove("exit-left");
+    }
+
+    // Nonstop "Bitch I'm a Cowww" Generator
+    function spawnCowLine() {
+      const layer = document.getElementById("cow-spam-layer");
+      const el = document.createElement("div");
+      el.className = "cow-word";
+      el.textContent = "Bitch I'm a Cowww";
+
+      const colors = ["#fb7185", "#f5f2ee", "#e11d48", "#fde68a", "#fda4af"];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const size = 15 + Math.random() * 20;
+      const left = -4 + Math.random() * 72;
+      const dur = 4 + Math.random() * 4.5;
+      const rot = -12 + Math.random() * 24;
+      const op = 0.52 + Math.random() * 0.48;
+
+      el.style.color = color;
+      el.style.fontSize = `${size}px`;
+      el.style.left = `${left}%`;
+      el.style.setProperty("--dur", `${dur}s`);
+      el.style.setProperty("--rot", `${rot}deg`);
+      el.style.setProperty("--op", op);
+
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), dur * 1000 + 200);
+    }
+
+    function startCowSpam() {
+      if (cowInterval) return;
+      for (let i = 0; i < 10; i++) {
+        setTimeout(spawnCowLine, i * 120);
+      }
+      cowInterval = setInterval(spawnCowLine, 240);
+    }
+
+    function stopCowSpam() {
+      clearInterval(cowInterval);
+      cowInterval = null;
+      document.getElementById("cow-spam-layer").innerHTML = "";
+    }
+
+    // Floating Lanterns Engine
+    function createLantern(text, xPercent) {
+      const layer = document.getElementById("lantern-layer");
+      const el = document.createElement("div");
+      el.className = "lantern";
+      const left = typeof xPercent === "number" ? xPercent : 10 + Math.random() * 80;
+      const dur = 7.5 + Math.random() * 4;
+      el.style.left = `${left}%`;
+      el.style.setProperty("--dur", `${dur}s`);
+
+      el.innerHTML = `
+        <div class="lantern-glow"></div>
+        <div class="lantern-text">${text}</div>
+      `;
+
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), dur * 1000 + 200);
+    }
+
+    function releaseWishBurst() {
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => {
+          const phrase = presetWishes[Math.floor(Math.random() * presetWishes.length)];
+          createLantern(phrase);
+        }, i * 320);
+      }
+      burstSparkles();
+    }
+
+    function spawnTapLantern(e) {
+      const xPercent = (e.clientX / window.innerWidth) * 100;
+      const phrase = presetWishes[Math.floor(Math.random() * presetWishes.length)];
+      createLantern(phrase, xPercent);
+      burstSparkles(e.clientX, e.clientY, 24);
+    }
+
+    function releaseCustomWish() {
+      const input = document.getElementById("wish-input");
+      const note = document.getElementById("sent-note");
+      const val = input.value.trim();
+      if (!val) {
+        note.textContent = "Write a wish first ✨";
+        return;
+      }
+
+      createLantern(val, 50);
+      burstSparkles(window.innerWidth / 2, window.innerHeight * 0.55, 50);
+      note.textContent = `Sent "${val}" into the 2027 sky ✨`;
+      input.value = "";
+    }
+
+    document.getElementById("wish-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") releaseCustomWish();
+    });
+
+    // Live Countdown to Jan 1, 2027 00:00:00
+    function updateCountdown() {
+      const target = new Date("2027-01-01T00:00:00").getTime();
+      const diff = Math.max(0, target - Date.now());
+
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("cd-days").textContent = String(d).padStart(2, "0");
+      document.getElementById("cd-hours").textContent = String(h).padStart(2, "0");
+      document.getElementById("cd-mins").textContent = String(m).padStart(2, "0");
+      document.getElementById("cd-secs").textContent = String(s).padStart(2, "0");
+    }
+
+    // Soft glowing sparkles
+    const canvas = document.getElementById("sparkle-canvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let running = false;
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function burstSparkles(cx, cy, count = 60) {
+      const originX = typeof cx === "number" ? cx : canvas.width / 2;
+      const originY = typeof cy === "number" ? cy : canvas.height * 0.3;
+      const colors = ["#fb7185", "#f5f2ee", "#e11d48", "#fde68a"];
+
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.4 + Math.random() * 4.5;
+        particles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.1,
+          r: 1.4 + Math.random() * 2.4,
+          alpha: 1,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+      if (!running) animate();
+    }
+
+    function animate() {
+      running = true;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter((p) => p.alpha > 0.02);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04;
+        p.alpha *= 0.965;
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      if (particles.length) requestAnimationFrame(animate);
+      else running = false;
+    }
+  </script>
+</body>
+</html>
